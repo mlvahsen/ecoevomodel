@@ -9,14 +9,14 @@ simulation_preds <- read_rds("outputs/simulation_preds.rds")
 # Set basic, plastic, and evo_plastic scenarios
 basic <- simulation_preds[[1]]
 plastic <- simulation_preds[[2]]
-evo_plastic <- simulation
+evo_plastic <- simulation_preds[[3]]
 
 set_colors <- c("#502688", "#FC90AF", "#8F61DB")
 
 png("Figs/FigS2_pools.png", height = 4, width = 12, res = 300, units = "in")
 tibble(
-  sediment = c(basic$dsdt_out, plastic$dsdt_out, evo_plastic$dsdt_out),
-  organic = c(basic$dodt_out, plastic$dodt_out, evo_plastic$dodt_out),
+  sediment = c(basic$dsdt_out, plastic$dsdt_out, evo_plastic$dsdt_out)*10,
+  organic = c(basic$dodt_out, plastic$dodt_out, evo_plastic$dodt_out)*10,
   run = rep(c("constant", "plastic", "evo + plastic"), each = length(basic$dodt_out)),
   time = rep(1920:2020, 3)
 ) %>% 

@@ -181,6 +181,43 @@ rs_slope_opt <- as.numeric(coef(lnrs_mod_optimal)[2])
 # Strength of selection
 strength_selec_mod <- lm(agb_scam ~ ln_rs + I(ln_rs^2), data = bg_rs)
 strength_selec <- as.numeric(coef(strength_selec_mod)[3])
+# mean: I(ln_rs^2) -4.207995
+# 95% CI: I(ln_rs^2)  -6.3905289 -2.025461
+
+# Create plot of quadratic relationship between aboveground biomass and
+# root-to-shoot ratio (Figure S1)
+
+# Get coefficients
+b0 <- coef(strength_selec_mod)[1]
+b1 <- coef(strength_selec_mod)[2]
+b2 <- coef(strength_selec_mod)[3]
+
+# R2
+r2 <- summary(strength_selec_mod)$r.squared
+
+# equation label
+eq_lab <- paste0(
+  "atop(",
+  "'y' == ", round(b0, 2),
+  " + ", round(b1, 2), "*x",
+  "  ", round(b2, 2), "*x^2,",
+  "italic(R)^2 == ", round(r2, 3),
+  ")"
+)
+
+bg_rs %>% 
+  ggplot(aes(x = ln_rs, y = agb_scam)) +
+  geom_point() +
+  geom_smooth(method = "lm", formula = y~x+I(x^2)) +
+  theme_classic(base_size = 16) +
+  labs(y = "aboveground biomass (g)",
+       x = "ln(root-to-shoot ratio)") +
+  annotate("text", x = min(bg_rs$ln_rs), y = max(bg_rs$agb_scam), label = eq_lab,
+    hjust = 0, vjust = 1, parse = TRUE, size = 5) -> strength_selec_plot
+  
+png("figs/FigS1_strength_select.png", height = 5, width = 6.3, units = "in", res = 300)
+strength_selec_plot
+dev.off()
 
 # Phenotypic variance - fit a model that takes into account all environmental
 # treatments (e.g., flooding, co2) and exogenous variation due to experimental
